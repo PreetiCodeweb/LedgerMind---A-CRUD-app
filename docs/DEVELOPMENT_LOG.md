@@ -27,3 +27,11 @@ The project was initialized as a Git repository, documented, and prepared for th
 ### License
 
 The owner confirmed the MIT License, and `LICENSE` was added.
+
+### Next.js architecture cleanup
+
+Pages were converted from client-side API fetches to Server Components that load desk records on the server. Interactive forms, filters, charts, and the assistant chat remain Client Components. Cursor publishing files were removed. Documentation was updated to describe PostgreSQL as the system of record, PGlite as the local fallback, and MongoDB and Redis as optional stores.
+
+### Publication to LedgerMind---A-CRUD-app
+
+The cleaned Git history and the Next.js architecture updates were published to the empty GitHub repository `PreetiCodeweb/LedgerMind---A-CRUD-app`.

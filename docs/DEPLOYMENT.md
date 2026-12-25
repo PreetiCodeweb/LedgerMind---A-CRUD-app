@@ -2,11 +2,11 @@
 
 ## Actual architecture
 
-The deployable application is the Next.js desk. It serves pages and `/api` from one Node process.
+The deployable application is the Next.js desk. It serves Server Component pages and `/api` from one Node process.
 
-PostgreSQL is required for a published deployment. `src/lib/db.ts` refuses to serve requests from PGlite when `CURSOR_APP_ID` is set and `DATABASE_URL` is missing.
+PostgreSQL is required for a published deployment. Set `DATABASE_URL`. Set `LEDGERMIND_REQUIRE_POSTGRES=1` if the process should refuse the local PGlite fallback.
 
-MongoDB and Redis remain optional. The desk falls back if they are unavailable.
+MongoDB and Redis remain optional. Notes and chats fall back to SQL. Cache and short-term memory fall back to process memory.
 
 The FastAPI container in `docker-compose.yml` is optional and is not required by the Next.js UI.
 
@@ -16,6 +16,7 @@ The FastAPI container in `docker-compose.yml` is optional and is not required by
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection |
 | `DATABASE_URL_UNPOOLED` | No | Used by `scripts/migrate.mjs` when set |
+| `LEDGERMIND_REQUIRE_POSTGRES` | Recommended | Set to `1` to refuse PGlite |
 | `MONGO_URL` | No | Notes and chat transcripts |
 | `REDIS_URL` | No | Cache and chat memory |
 | `OPENAI_API_KEY` | No | Optional model tool loop |
@@ -41,7 +42,7 @@ npm start
 
 ## Docker notes
 
-`docker-compose.yml` starts Postgres, Mongo, Redis, and the optional FastAPI service. It does not currently define a Next.js service. Run the Node app separately.
+`docker-compose.yml` starts Postgres, Mongo, Redis, and the optional FastAPI service. It does not define a Next.js service. Run the Node app separately.
 
 Replace the compose demo password before using those containers outside a local machine.
 

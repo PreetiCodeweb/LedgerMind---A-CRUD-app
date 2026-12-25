@@ -1,8 +1,8 @@
 # API Reference
 
-The UI talks to the Next.js API under `/api`. There is no separate API token. The desk uses cookie session fields `lm_role` and `lm_name`.
+Server Components read desk services directly. Interactive writes, assistant turns, and automated tests use the Next.js API under `/api`. There is no separate API token. The desk uses cookie session fields `lm_role` and `lm_name`.
 
-Default local base URL: `http://127.0.0.1:43127`. Tests currently default to `http://127.0.0.1:43129` if `LEDGERMIND_URL` is unset.
+Default local base URL: `http://127.0.0.1:43127`. Tests use the same default if `LEDGERMIND_URL` is unset.
 
 Write requests from another site are refused when `sec-fetch-site` is present and is not `same-origin` or `none`.
 

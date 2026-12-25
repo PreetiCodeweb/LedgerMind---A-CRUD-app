@@ -47,7 +47,9 @@ The optional OpenAI path receives the same tool list. Without a key, the local p
 
 - SQL access uses parameterized queries through `pg` or PGlite.
 - Migrations run at startup.
-- Production-style published mode requires `DATABASE_URL` and does not silently use PGlite for request handling.
+- Production deployments should set `DATABASE_URL`. Set `LEDGERMIND_REQUIRE_POSTGRES=1` to refuse the PGlite fallback.
+- Database access, agent execution, and `OPENAI_API_KEY` stay in server-only modules.
+- `src/proxy.ts` blocks analyst access to `/audit` and `/api/audit`.
 
 ## Additional controls
 

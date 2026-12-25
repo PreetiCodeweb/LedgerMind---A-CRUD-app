@@ -11,13 +11,15 @@ LedgerMind is a research operations desk for financial analysts. It keeps client
 
 ## Architecture decisions
 
-The working application is a Next.js App Router project. Pages and the HTTP API live in the same process. That choice keeps local setup small and avoids a second required backend.
+The working application is a Next.js App Router project. Pages, Server Components, and the HTTP API live in the same process. That choice keeps local setup small and avoids a second required backend.
 
-An optional FastAPI service in `api/` exposes a smaller subset of desk endpoints. The Next.js API is the backend used by the UI.
+Server Components load desk records on the server. Client Components handle interactivity. API routes remain available for writes, assistant turns, and automated tests.
 
-PostgreSQL is the system of record. If PostgreSQL is unavailable in local development, the desk uses embedded PGlite and applies the same SQL migrations.
+An optional FastAPI service in `api/` exposes a smaller subset of desk endpoints. The Next.js application is the backend used by the UI.
 
-MongoDB and Redis are optional accelerators. Notes, chat transcripts, cache entries, and conversation memory fall back to SQL or process memory when those stores are down.
+PostgreSQL is the system of record. If PostgreSQL is unavailable in local development, the desk uses embedded PGlite and applies the same SQL migrations. Production deployments should set `DATABASE_URL`.
+
+MongoDB and Redis are optional. Notes and chat transcripts fall back to SQL. Cache entries and conversation memory fall back to process memory when those stores are down.
 
 The assistant has two execution paths:
 
@@ -28,10 +30,12 @@ The assistant has two execution paths:
 
 ```mermaid
 flowchart TD
-  User[Financial analyst] --> UI[Next.js pages]
-  UI --> API[Next.js API routes]
+  User[Financial analyst] --> Pages[Server Components]
+  User --> ClientUI[Client Components]
+  Pages --> Desk[Desk services]
+  ClientUI --> API[Next.js API routes]
   API --> Agent[AI agent]
-  API --> Desk[Desk services]
+  API --> Desk
   Agent --> Intent[Intent classifier]
   Intent --> Tools[Authorized tools]
   Tools --> Desk
@@ -45,20 +49,21 @@ flowchart TD
 
 ## Data flow
 
-1. A page or assistant request hits `/api/*`.
-2. The API loads the cookie session, applies the same-origin write guard, and boots seed data if the client table is empty.
-3. Desk services query SQL, notes, and cache.
-4. Risk and ticket scores come from `ml/models.json`.
-5. The UI renders the JSON response. Assistant replies include citations to record IDs.
+1. A page request is rendered by a Server Component that loads the cookie session and desk records.
+2. Interactive writes and assistant turns go through `/api/*`.
+3. The API loads the cookie session, applies the same-origin write guard, and boots seed data if the client table is empty.
+4. Desk services query SQL, notes, and cache.
+5. Risk and ticket scores come from `ml/models.json`.
+6. Assistant replies include citations to record IDs.
 
 ## External integrations
 
 | Integration | Role | Required |
 | --- | --- | --- |
-| PostgreSQL | Clients, portfolios, holdings, tickets, audit, conversation state | Preferred |
-| PGlite | Local SQL fallback | Automatic in development |
-| MongoDB | Notes and chat transcripts | Optional |
-| Redis | Cache and chat memory | Optional |
+| PostgreSQL | Clients, portfolios, holdings, tickets, audit, conversation state | System of record; required for production deployments |
+| PGlite | Local SQL fallback when PostgreSQL is unavailable | Local development fallback |
+| MongoDB | Notes and chat transcripts | Optional; SQL fallback |
+| Redis | Cache and chat memory | Optional; process-memory fallback |
 | OpenAI | Optional model tool loop | Optional |
 
 There is no live market-data feed. Holding values are stored book values.
