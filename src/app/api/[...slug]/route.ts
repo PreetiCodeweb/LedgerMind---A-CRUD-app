@@ -1,3 +1,4 @@
+import "server-only";
 import { NextRequest } from "next/server";
 import { answerQuestion, cancelDraft, confirmDraft } from "@/lib/agent";
 import {
@@ -212,8 +213,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ sl
       if (!sessionId) return json({ error: "sessionId is required." }, 400);
       if (!message) return json({ error: "Ask a question first." }, 400);
       const reply = await answerQuestion(message, user, sessionId);
-      const userTurn = { id: `MSG-${Date.now()}`, session_id: sessionId, role: "user", content: message, citations: [] };
-      const botTurn = { id: `MSG-${Date.now()}-a`, session_id: sessionId, role: "assistant", content: reply.answer, citations: reply.citations };
+      const stamp = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      const userTurn = { id: `MSG-${stamp}`, session_id: sessionId, role: "user", content: message, citations: [] };
+      const botTurn = { id: `MSG-${stamp}-a`, session_id: sessionId, role: "assistant", content: reply.answer, citations: reply.citations };
       await appendChat(userTurn);
       await appendChat(botTurn);
       await rememberChat(sessionId, userTurn);

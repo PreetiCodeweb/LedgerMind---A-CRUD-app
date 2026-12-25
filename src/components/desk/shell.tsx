@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
 import {
   Bell,
   BookOpen,
@@ -26,7 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { api } from "@/lib/format";
-import type { Role } from "@/lib/types";
+import type { Role, SessionUser, StoreStatus } from "@/lib/types";
 
 const NAV = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -39,44 +39,53 @@ const NAV = [
   { href: "/audit", label: "Audit Logs", icon: FileText },
 ];
 
-type SessionPayload = {
-  user: { name: string; role: Role };
-  stores: { postgres: string; mongodb: string; redis: string; sampleData: boolean };
+export type DeskSession = {
+  user: SessionUser;
+  stores: StoreStatus;
 };
 
-export function DeskShell({ children }: { children: React.ReactNode }) {
+export type DeskAlert = { id: string; title: string; client_name: string };
+
+export function DeskShell({
+  children,
+  session,
+  alerts,
+}: {
+  children: React.ReactNode;
+  session: DeskSession;
+  alerts: DeskAlert[];
+}) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-[#f4efe6] p-8 text-sm text-[#6d6256]">Loading the desk…</div>}>
-      <DeskShellInner>{children}</DeskShellInner>
+      <DeskShellInner session={session} alerts={alerts}>
+        {children}
+      </DeskShellInner>
     </Suspense>
   );
 }
 
-function DeskShellInner({ children }: { children: React.ReactNode }) {
+function DeskShellInner({
+  children,
+  session,
+  alerts,
+}: {
+  children: React.ReactNode;
+  session: DeskSession;
+  alerts: DeskAlert[];
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const [session, setSession] = useState<SessionPayload | null>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(() => () => undefined, () => true, () => false);
-  const [alerts, setAlerts] = useState<{ id: string; title: string; client_name: string }[]>([]);
-
-  useEffect(() => {
-    api<SessionPayload>("/api/session").then(setSession).catch(() => undefined);
-    api<{ id: string; title: string; client_name: string; priority: string; status: string }[]>("/api/tickets?priority=High")
-      .then((rows) => setAlerts(rows.filter((row) => row.status === "Open").slice(0, 6)))
-      .catch(() => undefined);
-  }, [pathname]);
 
   const nav = useMemo(() => {
-    if (session?.user.role === "analyst") return NAV.filter((item) => item.href !== "/audit");
+    if (session.user.role === "analyst") return NAV.filter((item) => item.href !== "/audit");
     return NAV;
-  }, [session]);
+  }, [session.user.role]);
 
   async function switchRole(role: Role) {
-    await api("/api/session", { method: "POST", body: JSON.stringify({ role, name: session?.user.name ?? "Alex Morgan" }) });
-    const next = await api<SessionPayload>("/api/session");
-    setSession(next);
+    await api("/api/session", { method: "POST", body: JSON.stringify({ role, name: session.user.name }) });
     router.refresh();
   }
 
@@ -111,9 +120,9 @@ function DeskShellInner({ children }: { children: React.ReactNode }) {
         })}
       </nav>
       <div className="space-y-1 text-[11px] text-[#c9d7d1]">
-        <StatusLine label="PostgreSQL" value={session?.stores.postgres ?? "…"} />
-        <StatusLine label="MongoDB" value={session?.stores.mongodb ?? "…"} />
-        <StatusLine label="Redis" value={session?.stores.redis ?? "…"} />
+        <StatusLine label="PostgreSQL" value={session.stores.postgres} />
+        <StatusLine label="MongoDB" value={session.stores.mongodb} />
+        <StatusLine label="Redis" value={session.stores.redis} />
       </div>
     </div>
   );
@@ -173,10 +182,10 @@ function DeskShellInner({ children }: { children: React.ReactNode }) {
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-2 rounded-full bg-white px-2 py-1 text-sm">
               <span className="flex size-8 items-center justify-center rounded-full bg-[#16352f] text-xs text-white">
-                {(session?.user.name ?? "A").slice(0, 1)}
+                {session.user.name.slice(0, 1)}
               </span>
               <span className="hidden sm:inline">
-                {session?.user.name ?? "Alex"} · {session?.user.role ?? "analyst"}
+                {session.user.name} · {session.user.role}
               </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -186,7 +195,7 @@ function DeskShellInner({ children }: { children: React.ReactNode }) {
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-        {session?.stores.sampleData && (
+        {session.stores.sampleData && (
           <div className="border-b border-[#e4d8c6] bg-[#efe6d8] px-4 py-2 text-xs text-[#6d6256]">
             Sample desk data for the research operations workspace.
           </div>
@@ -206,25 +215,4 @@ function StatusLine({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function PageState({
-  loading,
-  error,
-  empty,
-  children,
-}: {
-  loading: boolean;
-  error: string | null;
-  empty?: boolean;
-  children: React.ReactNode;
-}) {
-  if (loading) {
-    return <div className="desk-card p-8 text-sm text-[#6d6256]">Loading the desk…</div>;
-  }
-  if (error) {
-    return <div className="desk-card p-8 text-sm text-[#b42318]">{error}</div>;
-  }
-  if (empty) {
-    return <div className="desk-card p-8 text-sm text-[#6d6256]">Nothing to show yet.</div>;
-  }
-  return <>{children}</>;
-}
+export { PageState } from "@/components/desk/page-state";

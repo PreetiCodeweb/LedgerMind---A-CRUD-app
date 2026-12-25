@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const base = process.env.LEDGERMIND_URL ?? "http://127.0.0.1:43129";
+const base = process.env.LEDGERMIND_URL ?? "http://127.0.0.1:43127";
 
 async function chat(sessionId, message) {
   const response = await fetch(`${base}/api/agent/chat`, {

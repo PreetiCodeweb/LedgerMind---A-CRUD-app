@@ -1,8 +1,9 @@
+import "server-only";
 import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
-const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+const requirePostgres = process.env.LEDGERMIND_REQUIRE_POSTGRES === "1";
 const cache = globalThis as unknown as {
   dbPool?: pg.Pool;
   dbLocal?: Promise<PGlite>;
@@ -13,7 +14,7 @@ const cache = globalThis as unknown as {
 async function resolveDatabaseUrl(): Promise<string> {
   const fromEnv = process.env.DATABASE_URL?.trim() ?? "";
   if (fromEnv !== "") return fromEnv;
-  if (published) return "";
+  if (requirePostgres) return "";
   const local = "postgresql://ledgermind:ledgermind@127.0.0.1:5432/ledgermind";
   const client = new pg.Client({
     connectionString: local,
@@ -47,10 +48,8 @@ export async function sql<T = Record<string, unknown>>(
   const building =
     process.env.npm_lifecycle_event === "build" ||
     process.env.NEXT_PHASE === "phase-production-build";
-  if (published && !building) {
-    throw new Error(
-      "DATABASE_URL is not set: declare the database in cursor-app.json and publish again",
-    );
+  if (requirePostgres && !building) {
+    throw new Error("DATABASE_URL is required when LEDGERMIND_REQUIRE_POSTGRES=1");
   }
   cache.dbLocal ??= startLocal().catch((error: unknown) => {
     cache.dbLocal = undefined;

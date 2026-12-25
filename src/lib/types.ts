@@ -1,5 +1,12 @@
 export type Role = "analyst" | "lead" | "admin";
 
+export type StoreStatus = {
+  postgres: "Connected" | "Fallback";
+  mongodb: "Connected" | "Fallback";
+  redis: "Connected" | "Fallback";
+  sampleData: boolean;
+};
+
 export type SessionUser = {
   name: string;
   email: string;

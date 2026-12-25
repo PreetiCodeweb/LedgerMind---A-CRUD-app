@@ -1,6 +1,10 @@
+import "server-only";
 import { MongoClient, type Collection, type Document } from "mongodb";
 import { createClient, type RedisClientType } from "redis";
 import { sql } from "./db";
+import type { StoreStatus } from "./types";
+
+export type { StoreStatus };
 
 type MemoryDoc = Document & { id: string };
 
@@ -13,13 +17,6 @@ const memory = globalThis as unknown as {
   memNotes?: MemoryDoc[];
   memChats?: MemoryDoc[];
   storeStatus?: StoreStatus;
-};
-
-export type StoreStatus = {
-  postgres: "Connected" | "Fallback";
-  mongodb: "Connected" | "Fallback";
-  redis: "Connected" | "Fallback";
-  sampleData: boolean;
 };
 
 function memCache() {
@@ -269,10 +266,7 @@ export async function storeStatus(): Promise<StoreStatus> {
   let postgres: StoreStatus["postgres"] = "Fallback";
   try {
     await sql("select 1 as ok");
-    postgres = process.env.DATABASE_URL || !publishedFallback() ? "Connected" : "Fallback";
-    if (!process.env.DATABASE_URL && !publishedFallback()) {
-      postgres = "Connected";
-    }
+    postgres = "Connected";
   } catch {
     postgres = "Fallback";
   }
@@ -284,10 +278,6 @@ export async function storeStatus(): Promise<StoreStatus> {
   };
   memory.storeStatus = status;
   return status;
-}
-
-function publishedFallback() {
-  return (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 }
 
 function normalizeNote(row: Document): NoteRecord {

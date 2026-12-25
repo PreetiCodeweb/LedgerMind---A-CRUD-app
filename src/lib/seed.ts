@@ -1,3 +1,4 @@
+import "server-only";
 import { sql } from "./db";
 import { scoreClientRisk, scoreTicketPriority } from "./ml";
 import { cacheDel, upsertNote } from "./stores";

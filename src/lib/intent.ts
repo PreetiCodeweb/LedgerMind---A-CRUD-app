@@ -1,3 +1,5 @@
+import "server-only";
+
 export type Intent =
   | "LIST_CLIENTS"
   | "LIST_CLIENTS_WITH_PORTFOLIOS"
