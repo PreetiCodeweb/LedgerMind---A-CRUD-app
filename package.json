@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H 127.0.0.1 -p 43127",
+    "dev": "node scripts/listen.mjs dev",
     "build": "next build && node scripts/migrate.mjs",
-    "start": "next start -H 127.0.0.1 -p 43127",
+    "start": "node scripts/listen.mjs start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs"
