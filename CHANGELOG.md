@@ -11,6 +11,8 @@
 
 ### Added
 
+- Render Free Blueprint for one Next.js web service and one PostgreSQL database.
+- Production start that listens on `0.0.0.0` and `PORT`.
 - Professional repository documentation for architecture, the assistant, schema, ML, API, security, setup, and deployment.
 - `.env.example`, expanded `.gitignore`, GitHub issue templates, and a CI workflow.
 - Screenshots of the running desk.

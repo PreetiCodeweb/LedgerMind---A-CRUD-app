@@ -21,6 +21,7 @@ The FastAPI container in `docker-compose.yml` is optional and is not required by
 | `REDIS_URL` | No | Cache and chat memory |
 | `OPENAI_API_KEY` | No | Optional model tool loop |
 | `LEDGERMIND_FORCE_TOOLS` | No | Force the local planner |
+| `PORT` | Set by the host | Listen port. Local `npm start` defaults to `43127` |
 
 ## Database requirements
 
@@ -38,7 +39,29 @@ npm run build
 npm start
 ```
 
-`npm start` listens on `127.0.0.1:43127`. Put a reverse proxy in front of that process if the app is exposed beyond localhost.
+`npm start` listens on `0.0.0.0` and `PORT`, or `43127` when `PORT` is unset. Hosted platforms such as Render set `PORT` automatically.
+
+## Render Free
+
+`render.yaml` defines one free Node web service and one free Render Postgres database. The Blueprint is meant for the GitHub repository `PreetiCodeweb/LedgerMind---A-CRUD-app`.
+
+1. Push `main` to that repository.
+2. In the Render Dashboard, create a new Blueprint and connect the repository.
+3. Confirm the web service `ledgermind` and database `ledgermind-db`.
+4. Wait for the first build. Render runs `npm ci && npm run build`, which applies `migrations/` when `DATABASE_URL` is present.
+5. Open the service `onrender.com` URL.
+
+The Blueprint sets `DATABASE_URL` from the Render database internal connection string, `LEDGERMIND_REQUIRE_POSTGRES=1`, and `LEDGERMIND_FORCE_TOOLS=1`. Leave `MONGO_URL`, `REDIS_URL`, and `OPENAI_API_KEY` unset unless those optional services are actually provisioned.
+
+Health checks use `GET /api/health`.
+
+Render Free limitations that apply to this demo:
+
+- The web service sleeps after 15 minutes without inbound traffic and takes about a minute to wake.
+- Free Postgres expires 30 days after creation. Export any records you need before that date.
+- Local filesystem changes are lost on restart or spin-down. Desk records persist only in PostgreSQL.
+
+This is a public demo host. It is not an always-on production deployment.
 
 ## Docker notes
 

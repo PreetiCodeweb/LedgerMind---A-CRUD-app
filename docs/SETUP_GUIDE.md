@@ -86,3 +86,7 @@ npm start
 ```
 
 `npm run build` runs `next build` and then `scripts/migrate.mjs`. The migrate script is a no-op unless `DATABASE_URL` is set.
+
+`npm start` listens on `0.0.0.0` and `PORT`, or `43127` when `PORT` is unset. Open [http://127.0.0.1:43127](http://127.0.0.1:43127) for a local production check.
+
+Published hosting steps are in [DEPLOYMENT.md](DEPLOYMENT.md).

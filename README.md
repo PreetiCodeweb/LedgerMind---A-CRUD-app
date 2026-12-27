@@ -155,6 +155,12 @@ npm run dev
 
 Open [http://127.0.0.1:43127](http://127.0.0.1:43127).
 
+## Deployment
+
+A published deploy needs PostgreSQL. `render.yaml` describes a Render Free Blueprint: one Next.js web service and one free Postgres database. The service listens on `PORT` and uses `GET /api/health` for health checks.
+
+Render Free sleeps after 15 minutes without traffic, and free Postgres expires after 30 days. Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 Optional FastAPI:
 
 ```bash

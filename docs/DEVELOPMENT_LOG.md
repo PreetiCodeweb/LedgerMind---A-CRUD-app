@@ -35,3 +35,9 @@ Pages were converted from client-side API fetches to Server Components that load
 ### Publication to LedgerMind---A-CRUD-app
 
 The cleaned Git history and the Next.js architecture updates were published to the empty GitHub repository `PreetiCodeweb/LedgerMind---A-CRUD-app`.
+
+## 27 December 2026
+
+### Render Free deployment preparation
+
+Production start was changed to listen on `0.0.0.0` and `PORT`. A `render.yaml` Blueprint was added for one free Next.js web service and one free PostgreSQL database. Deployment notes now describe Render Free sleep behavior and the 30-day free Postgres limit.
