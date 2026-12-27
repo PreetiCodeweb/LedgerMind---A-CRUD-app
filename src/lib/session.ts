@@ -29,6 +29,10 @@ export function canSeeAudit(role: Role) {
   return role === "admin" || role === "lead";
 }
 
+export function canSeeAdmin(role: Role) {
+  return role === "admin";
+}
+
 export function canDelete(role: Role) {
   return role === "admin" || role === "lead";
 }

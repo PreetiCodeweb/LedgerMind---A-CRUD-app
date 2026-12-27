@@ -16,6 +16,7 @@ LedgerMind is a Next.js 16 App Router application. Pages are Server Components b
 | `/risk` | Server Component + risk desk | Risk board, filters, and alerts |
 | `/assistant` | Server Component + chat UI | Chat, citations, and write confirmation |
 | `/audit` | Server Component | Audit log for leads and admins |
+| `/admin` | Server Component + admin desk | Tomorrow and upcoming tickets for admins |
 | `/search` | Server Component | Cross-desk search |
 
 Shared chrome lives in `src/components/desk`. UI primitives live in `src/components/ui`.
@@ -36,7 +37,7 @@ Domain logic lives in server-only modules:
 
 `src/app/api/[...slug]/route.ts` handles GET, POST, PATCH, and DELETE for desk resources and the assistant. Interactive client components call these routes. Server Components call the same desk services directly.
 
-`src/proxy.ts` blocks analyst requests to `/audit` and `/api/audit`.
+`src/proxy.ts` blocks analyst requests to `/audit` and `/api/audit`, and blocks non-admin requests to `/admin` and `/api/admin`.
 
 `api/main.py` is an optional FastAPI service on port 43128. It is not required to run the desk.
 
@@ -74,10 +75,10 @@ MongoDB is optional for notes and chat transcripts. Redis is optional for cache 
 ## Request lifecycle
 
 1. The browser requests a page or `/api/...`.
-2. Proxy checks audit routes against the `lm_role` cookie.
+2. Proxy checks audit and admin routes against the `lm_role` cookie.
 3. Server Components and API handlers call `ensureSeed()`.
 4. `getSessionUser()` reads `lm_role` and `lm_name`. Missing cookies default to analyst Alex Morgan.
 5. Writes check `canWrite`, the same-origin guard, and a short duplicate-submit window.
-6. Client deletes and audit reads require lead or admin.
+6. Client deletes and audit reads require lead or admin. The admin dashboard requires admin.
 7. Successful writes append `audit_logs`.
 8. API handlers return JSON with `cache-control: private, no-store`.

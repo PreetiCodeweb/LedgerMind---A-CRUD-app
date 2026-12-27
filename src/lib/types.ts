@@ -60,6 +60,7 @@ export type Ticket = {
   priority: string;
   sla_hours: number;
   assignee?: string | null;
+  scheduled_at?: string | null;
   created_at: string;
   updated_at: string;
   client_name?: string;

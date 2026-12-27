@@ -6,6 +6,7 @@ import { Donut, PriorityBadge, Spark } from "@/components/desk/charts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { INVALID_EMAIL_MESSAGE, isValidEmail } from "@/lib/email";
 import { api, inr, pct } from "@/lib/format";
 import type { Client, Holding, Portfolio, Ticket } from "@/lib/types";
 import { toast } from "sonner";
@@ -86,6 +87,10 @@ export function ClientDetail({ initial }: { initial: ClientDetailData }) {
           <div><Label>City</Label><Input value={city} onChange={(e) => setCity(e.target.value)} /></div>
           <Button
             onClick={async () => {
+              if (!isValidEmail(email)) {
+                toast.error(INVALID_EMAIL_MESSAGE);
+                return;
+              }
               try {
                 await api(`/api/clients/${client.id}`, { method: "PATCH", body: JSON.stringify({ name, email, city }) });
                 toast.success("Client updated");

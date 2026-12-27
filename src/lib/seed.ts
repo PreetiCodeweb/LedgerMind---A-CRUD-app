@@ -26,6 +26,18 @@ function hoursAgo(hours: number) {
   return new Date(Date.now() - hours * 3600_000).toISOString();
 }
 
+function scheduledAtForSeed(id: string, slaHours: number) {
+  const tomorrowMorning = new Set(["TCK-104", "TCK-120", "TCK-200", "TCK-201"]);
+  const tomorrowAfternoon = new Set(["TCK-108", "TCK-131"]);
+  if (tomorrowMorning.has(id) || tomorrowAfternoon.has(id)) {
+    const when = new Date();
+    when.setDate(when.getDate() + 1);
+    when.setHours(tomorrowAfternoon.has(id) ? 14 : 10, tomorrowAfternoon.has(id) ? 30 : 0, 0, 0);
+    return when.toISOString();
+  }
+  return new Date(Date.now() + slaHours * 3600_000).toISOString();
+}
+
 const seedState = globalThis as unknown as { seedPromise?: Promise<void>; rescored?: boolean };
 
 export async function ensureSeed() {
@@ -307,8 +319,8 @@ async function runSeed() {
       ageHours: Number(ticket[5]),
     });
     await sql(
-      `insert into tickets (id, client_id, title, body, category, status, priority, sla_hours, created_at, updated_at)
-       values ($1,$2,$3,$4,$5,'Open',$6,$7,$8,$8)`,
+      `insert into tickets (id, client_id, title, body, category, status, priority, sla_hours, created_at, updated_at, scheduled_at)
+       values ($1,$2,$3,$4,$5,'Open',$6,$7,$8,$8,$9)`,
       [
         ticket[0],
         ticket[1],
@@ -318,6 +330,7 @@ async function runSeed() {
         scored.priority,
         scored.priority === "High" ? 4 : scored.priority === "Medium" ? 12 : 24,
         hoursAgo(Number(ticket[5])),
+        scheduledAtForSeed(ticket[0], scored.priority === "High" ? 4 : scored.priority === "Medium" ? 12 : 24),
       ],
     );
   }

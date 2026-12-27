@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { INVALID_EMAIL_MESSAGE, isValidEmail } from "@/lib/email";
 import { api } from "@/lib/format";
 import type { Client } from "@/lib/types";
 import { toast } from "sonner";
@@ -115,6 +116,10 @@ function NewClient({ onSaved }: { onSaved: () => void }) {
             onClick={async () => {
               if (!name.trim() || !email.trim()) {
                 toast.error("Name and email are required.");
+                return;
+              }
+              if (!isValidEmail(email)) {
+                toast.error(INVALID_EMAIL_MESSAGE);
                 return;
               }
               setBusy(true);

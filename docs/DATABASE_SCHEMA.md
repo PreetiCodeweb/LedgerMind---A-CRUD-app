@@ -52,7 +52,7 @@ Fields: asset, sector, value, allocation. There is no quantity column.
 
 Primary key `id`. Foreign key `client_id` references `clients(id)`.
 
-Fields: title, body, category, status, priority, sla_hours, assignee, created_at, updated_at.
+Fields: title, body, category, status, priority, sla_hours, assignee, scheduled_at, created_at, updated_at.
 
 ### ticket_events
 
@@ -84,6 +84,7 @@ Primary key `id`. Actor, role, action, entity, entity_id, detail, source, create
 - `idx_holdings_portfolio` on `holdings(portfolio_id)`
 - `idx_tickets_client` on `tickets(client_id)`
 - `idx_tickets_status` on `tickets(status)`
+- `idx_tickets_scheduled` on `tickets(scheduled_at)`
 - `idx_audit_created` on `audit_logs(created_at desc)`
 - `idx_ticket_events_ticket` on `ticket_events(ticket_id, created_at desc)`
 - `idx_notes_client` on `research_notes(client_id)`
@@ -95,6 +96,7 @@ SQL files in `migrations/` are applied in filename order:
 1. `001_init.sql` — core tables and indexes
 2. `002_ops.sql` — assignee, note portfolio, ticket events, conversation state
 3. `003_agent_memory.sql` — richer conversation memory columns
+4. `004_ticket_schedule.sql` — ticket `scheduled_at`, backfill from SLA, and tomorrow queue seed
 
 Applied names are stored in `schema_migrations`. Do not edit an already applied file; add a new numbered migration.
 

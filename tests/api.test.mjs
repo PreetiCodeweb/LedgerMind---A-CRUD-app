@@ -100,6 +100,34 @@ test("ticket create and update wait for confirmation", async () => {
   void before;
 });
 
+test("invalid client email is rejected and a valid email still creates", async () => {
+  const invalid = await api("/api/clients", {
+    method: "POST",
+    body: JSON.stringify({ name: "Bad Email", email: "not-an-email", city: "Pune" }),
+  });
+  assert.equal(invalid.response.status, 400);
+  assert.equal(invalid.data.error, "Enter a valid email address.");
+
+  const created = await api("/api/clients", {
+    method: "POST",
+    body: JSON.stringify({ name: "Valid Email Client", email: `valid-${Date.now()}@example.com`, city: "Pune" }),
+  });
+  assert.equal(created.response.status, 200);
+  assert.ok(created.data.id);
+
+  const patched = await api(`/api/clients/${created.data.id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ email: "still-not-an-email" }),
+  });
+  assert.equal(patched.response.status, 400);
+  assert.equal(patched.data.error, "Enter a valid email address.");
+
+  const session = await api("/api/session", { method: "POST", body: JSON.stringify({ role: "lead", name: "Priya Nair" }) });
+  const cookie = session.response.headers.getSetCookie?.().join("; ") ?? "";
+  const deleted = await fetch(`${base}/api/clients/${created.data.id}`, { method: "DELETE", headers: { cookie } });
+  assert.equal(deleted.status, 200);
+});
+
 test("CRUD, risk, notes, and audit persist", async () => {
   const created = await api("/api/clients", {
     method: "POST",
@@ -135,4 +163,26 @@ test("analyst cannot read audit logs", async () => {
   const cookie = session.response.headers.getSetCookie?.().join("; ") ?? "";
   const audit = await fetch(`${base}/api/audit`, { headers: { cookie } });
   assert.equal(audit.status, 403);
+});
+
+test("admin dashboard is limited to admins and includes scheduled tickets", async () => {
+  const analyst = await api("/api/session", { method: "POST", body: JSON.stringify({ role: "analyst", name: "Alex Morgan" }) });
+  const analystCookie = analyst.response.headers.getSetCookie?.().join("; ") ?? "";
+  const analystAdmin = await fetch(`${base}/api/admin`, { headers: { cookie: analystCookie } });
+  assert.equal(analystAdmin.status, 403);
+
+  const lead = await api("/api/session", { method: "POST", body: JSON.stringify({ role: "lead", name: "Priya Nair" }) });
+  const leadCookie = lead.response.headers.getSetCookie?.().join("; ") ?? "";
+  const leadAdmin = await fetch(`${base}/api/admin`, { headers: { cookie: leadCookie } });
+  assert.equal(leadAdmin.status, 403);
+  const leadAudit = await fetch(`${base}/api/audit`, { headers: { cookie: leadCookie } });
+  assert.equal(leadAudit.status, 200);
+
+  const admin = await api("/api/session", { method: "POST", body: JSON.stringify({ role: "admin", name: "Alex Morgan" }) });
+  const adminCookie = admin.response.headers.getSetCookie?.().join("; ") ?? "";
+  const schedule = await fetch(`${base}/api/admin`, { headers: { cookie: adminCookie } });
+  assert.equal(schedule.status, 200);
+  const rows = await schedule.json();
+  assert.ok(Array.isArray(rows));
+  assert.ok(rows.some((row) => row.scheduled_at));
 });

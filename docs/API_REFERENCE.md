@@ -35,6 +35,7 @@ POST `/api/session` body: `{ "name": "Alex Morgan", "role": "analyst" | "lead" |
 | GET | `/api/tickets/:id/explain` | | Ticket plus ML explanation |
 | GET | `/api/risk` | | Risk board |
 | GET | `/api/audit` | | Audit log; lead or admin only |
+| GET | `/api/admin` | | Scheduled open tickets; admin only |
 | GET | `/api/search` | `q` | Cross-desk search |
 | GET | `/api/agent/history` | `sessionId` | Chat history |
 

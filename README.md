@@ -20,6 +20,7 @@ LedgerMind keeps the operating records, the risk and priority scores, and the as
 - Risk monitor driven by the ridge risk model
 - Assistant with intent classification, tools, conversation memory, citations, and write confirmation
 - Audit log for leads and admins
+- Admin dashboard of tomorrow and upcoming scheduled tickets
 - SQL system of record with PostgreSQL, plus a local PGlite fallback
 - Optional MongoDB for notes and chats, with SQL fallback
 - Optional Redis for cache and short-term memory, with process-memory fallback
@@ -197,7 +198,7 @@ Details: [docs/API_REFERENCE.md](docs/API_REFERENCE.md).
 
 ## Security
 
-The current session is a demo cookie role, not a password login. `src/proxy.ts` blocks analyst access to audit routes. Assistant writes require confirmation. Secrets belong in environment variables, not in Git. Database credentials and the OpenAI key are read only on the server.
+The current session is a demo cookie role, not a password login. `src/proxy.ts` blocks analyst access to audit routes and non-admin access to the admin dashboard. Assistant writes require confirmation. Secrets belong in environment variables, not in Git. Database credentials and the OpenAI key are read only on the server.
 
 Details: [SECURITY.md](SECURITY.md) and [docs/SECURITY.md](docs/SECURITY.md).
 

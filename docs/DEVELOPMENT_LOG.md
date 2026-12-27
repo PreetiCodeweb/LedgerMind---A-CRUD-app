@@ -41,3 +41,7 @@ The cleaned Git history and the Next.js architecture updates were published to t
 ### Render Free deployment preparation
 
 Production start was changed to listen on `0.0.0.0` and `PORT`. A `render.yaml` Blueprint was added for one free Next.js web service and one free PostgreSQL database. Deployment notes now describe Render Free sleep behavior and the 30-day free Postgres limit.
+
+### Hosted desk updates
+
+Client create and edit now reject invalid email addresses in the form and the API. Role switching reloads the current route so navigation and page access match the new role. Tickets gained `scheduled_at`, and admins have an `/admin` dashboard for tomorrow and upcoming work. Database connection status was removed from the sidebar.

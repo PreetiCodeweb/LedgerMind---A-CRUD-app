@@ -15,6 +15,7 @@ Missing cookies default to analyst Alex Morgan. Anyone who can open the app can 
 
 - Analyst, lead, and admin can write desk records.
 - Lead and admin can read audit logs and delete clients.
+- Admin can open the `/admin` ticket schedule.
 - The assistant uses the same role checks as the UI.
 - There is no per-client access control list.
 
@@ -49,7 +50,7 @@ The optional OpenAI path receives the same tool list. Without a key, the local p
 - Migrations run at startup.
 - Production deployments should set `DATABASE_URL`. Set `LEDGERMIND_REQUIRE_POSTGRES=1` to refuse the PGlite fallback.
 - Database access, agent execution, and `OPENAI_API_KEY` stay in server-only modules.
-- `src/proxy.ts` blocks analyst access to `/audit` and `/api/audit`.
+- `src/proxy.ts` blocks analyst access to `/audit` and `/api/audit`, and blocks non-admin access to `/admin` and `/api/admin`.
 
 ## Additional controls
 

@@ -7,6 +7,7 @@ import {
   Bell,
   BookOpen,
   Briefcase,
+  CalendarClock,
   FileText,
   LayoutDashboard,
   Menu,
@@ -37,6 +38,7 @@ const NAV = [
   { href: "/risk", label: "Risk Monitor", icon: Shield },
   { href: "/assistant", label: "AI Assistant", icon: MessageSquare },
   { href: "/audit", label: "Audit Logs", icon: FileText },
+  { href: "/admin", label: "Admin", icon: CalendarClock },
 ];
 
 export type DeskSession = {
@@ -80,13 +82,22 @@ function DeskShellInner({
   const mounted = useSyncExternalStore(() => () => undefined, () => true, () => false);
 
   const nav = useMemo(() => {
-    if (session.user.role === "analyst") return NAV.filter((item) => item.href !== "/audit");
-    return NAV;
+    return NAV.filter((item) => {
+      if (item.href === "/audit") return session.user.role !== "analyst";
+      if (item.href === "/admin") return session.user.role === "admin";
+      return true;
+    });
   }, [session.user.role]);
 
   async function switchRole(role: Role) {
     await api("/api/session", { method: "POST", body: JSON.stringify({ role, name: session.user.name }) });
-    router.refresh();
+    const path = window.location.pathname;
+    if ((path.startsWith("/audit") && role === "analyst") || (path.startsWith("/admin") && role !== "admin")) {
+      router.push("/");
+      router.refresh();
+      return;
+    }
+    window.location.reload();
   }
 
   function submitSearch(event: React.FormEvent) {
@@ -119,11 +130,6 @@ function DeskShellInner({
           );
         })}
       </nav>
-      <div className="space-y-1 text-[11px] text-[#c9d7d1]">
-        <StatusLine label="PostgreSQL" value={session.stores.postgres} />
-        <StatusLine label="MongoDB" value={session.stores.mongodb} />
-        <StatusLine label="Redis" value={session.stores.redis} />
-      </div>
     </div>
   );
 
@@ -202,15 +208,6 @@ function DeskShellInner({
         )}
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>
-    </div>
-  );
-}
-
-function StatusLine({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className={`size-1.5 rounded-full ${value === "Connected" ? "bg-emerald-400" : "bg-amber-300"}`} />
-      {label} · {value}
     </div>
   );
 }

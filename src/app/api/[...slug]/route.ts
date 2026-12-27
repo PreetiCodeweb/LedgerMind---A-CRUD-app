@@ -14,6 +14,7 @@ import {
   listAudit,
   listClients,
   listPortfolios,
+  listScheduledTickets,
   listTickets,
   riskBoard,
   saveClient,
@@ -26,7 +27,8 @@ import {
 } from "@/lib/desk";
 import { modelMetrics } from "@/lib/ml";
 import { ensureSeed } from "@/lib/seed";
-import { canDelete, canSeeAudit, canWrite, getSessionUser, sameOriginGuard } from "@/lib/session";
+import { INVALID_EMAIL_MESSAGE, isValidEmail } from "@/lib/email";
+import { canDelete, canSeeAdmin, canSeeAudit, canWrite, getSessionUser, sameOriginGuard } from "@/lib/session";
 import { appendChat, deleteNote, getNote, listChat, listNotes, rememberChat, storeStatus, upsertNote } from "@/lib/stores";
 
 const recentWrites = new Map<string, number>();
@@ -46,7 +48,7 @@ function json(data: unknown, status = 200) {
 
 function fail(error: unknown) {
   const message = error instanceof Error ? error.message : "Request failed";
-  const status = /not found/i.test(message) ? 404 : /required|must be/i.test(message) ? 400 : 500;
+  const status = /not found/i.test(message) ? 404 : /required|must be|valid email/i.test(message) ? 400 : 500;
   if (status === 500) console.error(error);
   return json({ error: status === 500 ? "Request failed" : message }, status);
 }
@@ -134,6 +136,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ slu
       if (!canSeeAudit(user.role)) return json({ error: "Audit logs are limited to leads and admins." }, 403);
       return json(await listAudit());
     }
+    if (path === "admin" || path === "admin/schedule") {
+      if (!canSeeAdmin(user.role)) return json({ error: "The admin dashboard is limited to admins." }, 403);
+      return json(await listScheduledTickets());
+    }
     if (path === "search") return json(await searchDesk(url.searchParams.get("q") ?? ""));
     if (path === "agent/history") {
       const sessionId = url.searchParams.get("sessionId") ?? "";
@@ -169,6 +175,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ sl
 
     if (path === "clients") {
       if (!body.name || !body.email) return json({ error: "Name and email are required." }, 400);
+      if (!isValidEmail(String(body.email))) return json({ error: INVALID_EMAIL_MESSAGE }, 400);
       const blockedWrite = duplicateGuard(`client:${user.name}:${body.email}`);
       if (blockedWrite) return blockedWrite;
       return json(await saveClient(body, user));
@@ -248,6 +255,9 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ s
     if (!canWrite(user.role)) return json({ error: "This role cannot change records." }, 403);
     const body = await request.json().catch(() => ({}));
     if (slug[0] === "clients" && slug[1]) {
+      if (body.email !== undefined && !isValidEmail(String(body.email))) {
+        return json({ error: INVALID_EMAIL_MESSAGE }, 400);
+      }
       const saved = await saveClient(body, user, slug[1]);
       return saved ? json(saved) : json({ error: "Client not found" }, 404);
     }

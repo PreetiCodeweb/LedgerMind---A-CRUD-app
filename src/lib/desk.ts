@@ -1,5 +1,6 @@
 import "server-only";
 import { sql } from "./db";
+import { INVALID_EMAIL_MESSAGE, isValidEmail } from "./email";
 import { scoreClientRisk, scoreTicketPriority } from "./ml";
 import { cacheDel, cacheGet, cacheInvalidatePrefix, cacheSet, listNotes, storeStatus } from "./stores";
 import type { AuditLog, Client, Holding, Portfolio, SessionUser, Ticket } from "./types";
@@ -129,6 +130,7 @@ export async function saveClient(input: Partial<Client> & { name?: string; email
     if (!current) return null;
     const name = input.name?.trim() || current.name;
     const email = input.email?.trim() || current.email;
+    if (!isValidEmail(email)) throw new Error(INVALID_EMAIL_MESSAGE);
     await sql(
       `update clients set name = $2, email = $3, tier = coalesce($4, tier), phone = $5, city = $6, status = coalesce($7, status), updated_at = now()
        where id = $1`,
@@ -143,6 +145,7 @@ export async function saveClient(input: Partial<Client> & { name?: string; email
   const name = input.name?.trim() ?? "";
   const email = input.email?.trim() ?? "";
   if (!name || !email) throw new Error("Name and email are required.");
+  if (!isValidEmail(email)) throw new Error(INVALID_EMAIL_MESSAGE);
   const id = await nextPrefixedId("clients", "CLT-", 5);
   await sql(
     `insert into clients (id, name, email, tier, phone, city, status) values ($1,$2,$3,$4,$5,$6,'Active')`,
@@ -295,6 +298,17 @@ export async function listTickets(status?: string, priority?: string, query?: st
   );
 }
 
+export async function listScheduledTickets() {
+  return sql<Ticket & { client_name: string }>(
+    `select t.*, c.name as client_name
+     from tickets t join clients c on c.id = t.client_id
+     where t.status <> 'Closed'
+       and t.scheduled_at is not null
+       and t.scheduled_at >= date_trunc('day', now())
+     order by t.scheduled_at asc, t.id asc`,
+  );
+}
+
 export async function getTicket(id: string) {
   const rows = await sql<Ticket & { client_name: string }>(
     `select t.*, c.name as client_name from tickets t join clients c on c.id = t.client_id where t.id = $1`,
@@ -326,10 +340,11 @@ export async function createTicket(input: { clientId: string; title: string; bod
     ageHours: 0,
   });
   const id = await nextPrefixedId("tickets", "TCK-", 3);
+  const slaHours = scored.priority === "High" ? 4 : scored.priority === "Medium" ? 12 : 24;
   await sql(
-    `insert into tickets (id, client_id, title, body, category, status, priority, sla_hours)
-     values ($1,$2,$3,$4,$5,'Open',$6,$7)`,
-    [id, input.clientId, input.title, input.body, input.category, scored.priority, scored.priority === "High" ? 4 : scored.priority === "Medium" ? 12 : 24],
+    `insert into tickets (id, client_id, title, body, category, status, priority, sla_hours, scheduled_at)
+     values ($1,$2,$3,$4,$5,'Open',$6,$7, now() + ($8 * interval '1 hour'))`,
+    [id, input.clientId, input.title, input.body, input.category, scored.priority, slaHours, slaHours],
   );
   await refreshClientRisk(input.clientId);
   await writeTicketEvent(id, user.name, "create", `${input.title} scored ${scored.priority}.`);
