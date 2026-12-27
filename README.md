@@ -2,6 +2,12 @@
 
 LedgerMind is a financial research operations desk. Analysts manage clients, portfolios, research notes, and support tickets in one workspace. Trained models score client risk and ticket priority. LedgerMind AI answers desk questions with tools that read stored records, and assistant-drafted writes wait for confirmation.
 
+## Links
+
+- Live app: [https://ledgermind-0f39.onrender.com](https://ledgermind-0f39.onrender.com)
+- GitHub repository: [https://github.com/PreetiCodeweb/LedgerMind---A-CRUD-app](https://github.com/PreetiCodeweb/LedgerMind---A-CRUD-app)
+- Health check: [https://ledgermind-0f39.onrender.com/api/health](https://ledgermind-0f39.onrender.com/api/health)
+
 ## Problem
 
 Research operations work is split across client files, portfolio books, notes, and tickets. Analysts need a single place to inspect those records, see which clients and tickets need attention, and ask follow-up questions without leaving the desk.
@@ -159,6 +165,8 @@ Open [http://127.0.0.1:43127](http://127.0.0.1:43127).
 ## Deployment
 
 A published deploy needs PostgreSQL. `render.yaml` describes a Render Free Blueprint: one Next.js web service and one free Postgres database. The service listens on `PORT` and uses `GET /api/health` for health checks.
+
+The hosted desk is available at [https://ledgermind-0f39.onrender.com](https://ledgermind-0f39.onrender.com).
 
 Render Free sleeps after 15 minutes without traffic, and free Postgres expires after 30 days. Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
