@@ -1,6 +1,8 @@
 # LedgerMind
 
-LedgerMind is a financial research operations desk. Analysts manage clients, portfolios, research notes, and support tickets in one workspace. Trained models score client risk and ticket priority. LedgerMind AI answers desk questions with tools that read stored records, and assistant-drafted writes wait for confirmation.
+LedgerMind is a financial research operations desk. Analysts keep clients, portfolios, research notes, and support tickets in one workspace. Trained models score client risk and ticket priority. LedgerMind AI answers desk questions from stored records, and assistant-drafted writes wait for confirmation.
+
+The hosted desk is ready to open. Use the walkthrough below to move through each page, then use the setup sections if you want to run the same application locally.
 
 ## Links
 
@@ -8,13 +10,97 @@ LedgerMind is a financial research operations desk. Analysts manage clients, por
 - GitHub repository: [https://github.com/PreetiCodeweb/LedgerMind---A-CRUD-app](https://github.com/PreetiCodeweb/LedgerMind---A-CRUD-app)
 - Health check: [https://ledgermind-0f39.onrender.com/api/health](https://ledgermind-0f39.onrender.com/api/health)
 
-## Problem
+## What LedgerMind is for
 
-Research operations work is split across client files, portfolio books, notes, and tickets. Analysts need a single place to inspect those records, see which clients and tickets need attention, and ask follow-up questions without leaving the desk.
+Research operations work is split across client files, portfolio books, notes, and tickets. LedgerMind gives the desk one place to inspect those records, see which clients and tickets need attention, and ask follow-up questions. Answers stay grounded in the database. The assistant reads stored clients, holdings, notes, and ticket history.
 
-## Why LedgerMind exists
+## Demo roles
 
-LedgerMind keeps the operating records, the risk and priority scores, and the assistant in one application. Answers are grounded in the database. The assistant does not invent clients, holdings, or ticket history.
+The current session is a demo cookie role. There is no password login. Open the name chip in the top-right corner and choose Analyst, Ops lead, or Admin.
+
+- **Analyst** can use the overview, clients, portfolios, notes, tickets, risk monitor, and assistant. Audit Logs stay hidden, and `/audit` redirects to the overview.
+- **Ops lead** can use the same desk pages and can open Audit Logs. The Admin page stays hidden.
+- **Admin** can open Audit Logs and the Admin dashboard of tomorrow and upcoming tickets.
+
+Deleting a client is limited to ops leads and admins. Assistant writes still require confirmation for every role.
+
+![Role switcher with Analyst, Ops lead, and Admin](assets/screenshots/role-switch.png)
+
+## Website walkthrough
+
+Open the [live app](https://ledgermind-0f39.onrender.com). The left sidebar is the desk map. The top bar searches clients and portfolios, or sends a question to the assistant. The screenshots below were taken from the live desk at a desktop width.
+
+### 1. Overview
+
+The overview is the starting page. It greets the signed-in user and shows live counts for active clients, portfolios, open tickets, and high-risk clients. Below that, the desk shows sector allocation from holdings, a priority queue of open tickets, a shortcut into the assistant, risk distribution, and recent activity.
+
+Use **View All** to jump to Support Tickets, or **Ask AI Assistant** to open the chat.
+
+![LedgerMind overview with live desk counts and priority queue](assets/screenshots/dashboard.png)
+
+### 2. Clients
+
+Open **Clients** to search the book, filter by risk, and sort by risk, name, or city. Each row shows the client name, ID, email, tier, city, and current risk label. Select **Add client** to create a record with a name and email.
+
+Click a client name to open the profile.
+
+![Client list sorted by risk](assets/screenshots/clients.png)
+
+### 3. Client profile
+
+John Smith (`CLT-00124`) is a useful sample profile. The page shows tier, risk, illustrative book value, holdings, sector exposure, concentration, the risk score, open tickets, and research notes.
+
+Use **Edit** to update name, email, or city. **Delete** is available on the page; the server accepts that write only for an ops lead or admin.
+
+![John Smith client profile CLT-00124](assets/screenshots/client-profile.png)
+
+### 4. Portfolios
+
+Open **Portfolios** to review every book, the owning client, illustrative value, and quarter return. These values come from stored holdings. They are sample book values, not live market prices.
+
+Enter a client ID and portfolio name to create a book. Open a portfolio name to inspect holdings and add or edit positions.
+
+![Portfolio list with illustrative book values](assets/screenshots/portfolios.png)
+
+### 5. Research notes
+
+Open **Research Notes** to search notes, filter by date, and save a new note against a client ID. A portfolio ID is optional. Each card shows the note ID, author, client, title, and body. Use **Edit** to revise a note, or **Delete** to remove it.
+
+![Research notes with search, filters, and the sample concentration note](assets/screenshots/notes.png)
+
+### 6. Support tickets
+
+Open **Support Tickets** to work the queue ranked by the ticket priority classifier. Search by text, or filter by High, Medium, and Low. To open a ticket, enter a client ID, title, and description, then select **Open ticket**.
+
+On each ticket, **History** shows recorded events, **Assign** sets the assignee, and **Close** marks an open ticket closed.
+
+![Support ticket queue with priority filters and ticket actions](assets/screenshots/tickets.png)
+
+### 7. Risk monitor
+
+Open **Risk Monitor** to review model scores for the book. The page explains that scores use concentration, drawdown, tickets, and note flags. Filter by risk label or sort by score or name. Each client card shows the score, concentration, drawdown, and the drivers that raised the score. Open a card to go to that client profile.
+
+![Risk monitor with distribution chart and client risk cards](assets/screenshots/risk.png)
+
+### 8. AI assistant
+
+Open **AI Assistant** and ask about clients, portfolios, risk, notes, or tickets. A useful first question is “Show John Smith's investment portfolio.” The reply cites the records it used. Follow-up questions can reuse the current client.
+
+If the assistant drafts a ticket write, the draft appears in **Action Preview**. Confirm the draft to save it, or cancel it to leave the desk unchanged.
+
+![Assistant answering with John Smith's portfolio and record citations](assets/screenshots/assistant.png)
+
+### 9. Audit logs
+
+Switch to **Ops lead** or **Admin**, then open **Audit Logs**. The table records who changed what, including confirmed assistant writes. Analysts do not see this page in the sidebar.
+
+![Audit logs visible to an ops lead](assets/screenshots/audit.png)
+
+### 10. Admin dashboard
+
+Switch to **Admin**, then open **Admin**. The page lists tomorrow’s scheduled tickets first, then other upcoming open work. Each row shows the ticket, client, assignee, scheduled time, status, and priority. Only the admin role can open `/admin`.
+
+![Admin dashboard of tomorrow and upcoming tickets](assets/screenshots/admin.png)
 
 ## Key features
 
@@ -209,24 +295,6 @@ Details: [docs/API_REFERENCE.md](docs/API_REFERENCE.md).
 The current session is a demo cookie role, not a password login. `src/proxy.ts` blocks analyst access to audit routes and non-admin access to the admin dashboard. Assistant writes require confirmation. Secrets belong in environment variables, not in Git. Database credentials and the OpenAI key are read only on the server.
 
 Details: [SECURITY.md](SECURITY.md) and [docs/SECURITY.md](docs/SECURITY.md).
-
-## Screenshots
-
-### Overview
-
-![LedgerMind overview](assets/screenshots/dashboard.png)
-
-### Clients
-
-![Client list](assets/screenshots/clients.png)
-
-### Assistant
-
-![Assistant answering from desk records](assets/screenshots/assistant.png)
-
-### Risk monitor
-
-![Risk monitor](assets/screenshots/risk.png)
 
 ## Sample records
 
